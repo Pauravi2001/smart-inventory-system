@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Inventory System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>📦 Smart Inventory Dashboard</h1>
+
+<h3>Add Product</h3>
+<input id="name" placeholder="Product Name">
+<input id="qty" type="number" placeholder="Quantity">
+<input id="price" type="number" placeholder="Price">
+<button onclick="addProduct()">Add</button>
+
+<h3>Inventory List</h3>
+<button onclick="loadProducts()">Refresh</button>
+<ul id="list"></ul>
+
+<script src="script.js"></script>
+</body>
+</html>
