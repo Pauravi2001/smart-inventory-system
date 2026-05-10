@@ -1,4 +1,4 @@
-const API = "http://127.0.0.1:5000";
+const API = "https://smart-inventory-system-vvmt.onrender.com/";
 
 async function addProduct() {
     const name = document.getElementById("name").value;
