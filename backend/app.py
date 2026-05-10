@@ -2,16 +2,24 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 from flask_sqlalchemy import SQLAlchemy
 
+# ------------------ APP SETUP ------------------
+
 app = Flask(__name__)
 CORS(app)
 
-# SQLite DB (replace with cloud DB later if needed)
+# Home route
+@app.route('/')
+def home():
+    return "Smart Inventory System Backend Running"
+
+# SQLite Database Configuration
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///inventory.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
 
-# ------------------ MODEL ------------------
+# ------------------ DATABASE MODEL ------------------
+
 class Product(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
@@ -28,48 +36,56 @@ class Product(db.Model):
 
 # ------------------ ROUTES ------------------
 
+# Initialize Database
 @app.route('/init', methods=['GET'])
 def init_db():
     db.create_all()
-    return {"message": "Database initialized"}
+    return {"message": "Database initialized successfully"}
 
-# Add product
+# Add Product
 @app.route('/product', methods=['POST'])
 def add_product():
     data = request.json
+
     product = Product(
         name=data['name'],
         quantity=data['quantity'],
         price=data['price']
     )
+
     db.session.add(product)
     db.session.commit()
+
     return {"message": "Product added successfully"}
 
-# Get all products
+# Get All Products
 @app.route('/products', methods=['GET'])
 def get_products():
     products = Product.query.all()
     return jsonify([p.to_dict() for p in products])
 
-# Update stock
+# Update Product
 @app.route('/product/<int:id>', methods=['PUT'])
 def update_product(id):
-    data = request.json
+
     product = Product.query.get(id)
 
     if not product:
         return {"error": "Product not found"}
 
+    data = request.json
+
     product.quantity = data.get('quantity', product.quantity)
     product.price = data.get('price', product.price)
 
     db.session.commit()
-    return {"message": "Product updated"}
 
-# Delete product
+    return {"message": "Product updated successfully"}
+
+# Delete Product
 @app.route('/product/<int:id>', methods=['DELETE'])
 def delete_product(id):
+
     product = Product.query.get(id)
 
     if not product:
@@ -77,14 +93,18 @@ def delete_product(id):
 
     db.session.delete(product)
     db.session.commit()
-    return {"message": "Product deleted"}
 
-# Low stock alert (Cloud feature concept)
+    return {"message": "Product deleted successfully"}
+
+# Low Stock Alert
 @app.route('/low-stock', methods=['GET'])
 def low_stock():
+
     products = Product.query.filter(Product.quantity < 5).all()
+
     return jsonify([p.to_dict() for p in products])
 
-# ------------------ RUN ------------------
+# ------------------ RUN SERVER ------------------
+
 if __name__ == '__main__':
     app.run(debug=True)
